@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snapshooter 测试页</title>
+    <style>
+      body {
+        font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+        max-width: 760px;
+        margin: 32px auto;
+        padding: 0 16px;
+        line-height: 1.55;
+        color: #1d2030;
+      }
+      h1 {
+        font-size: 20px;
+      }
+      p {
+        color: #5b6172;
+      }
+      button {
+        padding: 7px 12px;
+        margin: 0 6px 6px 0;
+        border: 1px solid #cfd3e0;
+        border-radius: 8px;
+        background: #fff;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #f2f3f8;
+      }
+      pre {
+        padding: 12px;
+        border-radius: 10px;
+        background: #f3f4f9;
+        font-size: 12px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Snapshooter 测试页</h1>
+    <p>
+      这个页面只用于验证扩展。先点“重新写入测试数据”，再导出快照，然后点“清空数据”，随后导入快照并刷新状态对比。
+    </p>
+    <p>
+      如果要验证 HttpOnly Cookie，请在扩展面板中先导出一次，或在 DevTools 中手动添加；页面脚本无法读写
+      HttpOnly。
+    </p>
+    <div>
+      <button type="button" id="seed">重新写入测试数据</button>
+      <button type="button" id="clear">清空数据</button>
+      <button type="button" id="read">刷新状态</button>
+    </div>
+    <pre id="state">点击“重新写入测试数据”开始。</pre>
+    <script src="fixture.js"></script>
+  </body>
+</html>

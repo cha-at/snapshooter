@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Snapshooter</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body data-state="loading" data-busy="false">
+    <header class="app-header">
+      <div class="brand">
+        <img class="brand-icon" src="../icons/icon-32.png" alt="" width="28" height="28" />
+        <div class="brand-text">
+          <h1 class="brand-title">Snapshooter</h1>
+          <p class="brand-subtitle">网站快照 · 本地备份与恢复</p>
+        </div>
+      </div>
+      <button
+        id="refresh-site"
+        class="icon-button"
+        type="button"
+        title="重新检测当前页面"
+        aria-label="重新检测当前页面"
+      >
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+          <path
+            d="M15.9 8.2a6 6 0 1 0 .1 3.1M16 4.6v3.9h-3.9"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    </header>
+
+    <section class="site-card" id="site-card" aria-labelledby="site-card-heading">
+      <h2 class="visually-hidden" id="site-card-heading">当前站点</h2>
+      <div class="site-avatar" id="site-avatar" aria-hidden="true">?</div>
+      <div class="site-meta">
+        <p class="site-host" id="site-host">正在检测…</p>
+        <p class="site-title" id="site-title"></p>
+      </div>
+      <span class="site-state" id="site-state" data-tone="neutral">检测中</span>
+    </section>
+
+    <div class="view-switch" role="group" aria-label="面板视图">
+      <button type="button" class="view-tab is-active" id="tab-export" aria-pressed="true">导出</button>
+      <button type="button" class="view-tab" id="tab-import" aria-pressed="false">导入</button>
+    </div>
+
+    <main id="main">
+      <section id="view-export" class="view" aria-labelledby="export-heading">
+        <div class="card">
+          <div class="card-heading">
+            <div>
+              <h2 id="export-heading">导出快照</h2>
+              <p class="muted" id="probe-summary">正在读取页面数据…</p>
+            </div>
+          </div>
+
+          <fieldset class="options" id="export-options">
+            <legend class="visually-hidden">选择要导出的数据</legend>
+
+            <label class="option">
+              <input type="checkbox" id="export-localStorage" data-export-section="localStorage" checked />
+              <span class="option-text">
+                <span class="option-title">LocalStorage</span>
+                <span class="option-hint">网站本地键值数据</span>
+              </span>
+              <span class="option-count" id="count-localStorage">—</span>
+            </label>
+
+            <label class="option">
+              <input type="checkbox" id="export-sessionStorage" data-export-section="sessionStorage" />
+              <span class="option-text">
+                <span class="option-title">SessionStorage <span class="badge">可选</span></span>
+                <span class="option-hint">仅当前标签页的会话数据</span>
+              </span>
+              <span class="option-count" id="count-sessionStorage">—</span>
+            </label>
+
+            <label class="option">
+              <input type="checkbox" id="export-indexedDB" data-export-section="indexedDB" checked />
+              <span class="option-text">
+                <span class="option-title">IndexedDB</span>
+                <span class="option-hint">结构化数据库与二进制数据</span>
+              </span>
+              <span class="option-count" id="count-indexedDB">—</span>
+            </label>
+
+            <label class="option">
+              <input type="checkbox" id="export-cookies" data-export-section="cookies" checked />
+              <span class="option-text">
+                <span class="option-title">Cookie</span>
+                <span class="option-hint">包含 HttpOnly 与域名 Cookie</span>
+              </span>
+              <span class="option-count" id="count-cookies">—</span>
+            </label>
+          </fieldset>
+
+          <div class="actions">
+            <button type="button" id="export-btn" class="button button-primary">导出快照</button>
+          </div>
+          <p class="hint">快照可能包含登录 Cookie 等敏感信息，请妥善保管。</p>
+        </div>
+
+        <div id="export-result" class="result" hidden></div>
+      </section>
+
+      <section id="view-import" class="view" aria-labelledby="import-heading" hidden>
+        <div class="card">
+          <h2 id="import-heading">导入快照</h2>
+          <p class="muted">选择或拖入由本扩展导出的 .json 文件。</p>
+
+          <div class="drop-zone" id="drop-zone">
+            <input
+              type="file"
+              id="import-file"
+              class="visually-hidden"
+              accept=".json,application/json"
+            />
+            <label for="import-file" class="drop-label">
+              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">
+                <path
+                  d="M12 15.5V4.8m0 0L8.2 8.6M12 4.8l3.8 3.8M5 14.5v3.2A1.8 1.8 0 0 0 6.8 19.5h10.4a1.8 1.8 0 0 0 1.8-1.8v-3.2"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span class="drop-title">选择快照文件</span>
+              <span class="drop-hint">或将 .json 文件拖到这里</span>
+            </label>
+          </div>
+
+          <div id="file-error" class="inline-alert" role="alert" hidden></div>
+        </div>
+
+        <div id="preview" class="card" tabindex="-1" hidden aria-labelledby="preview-heading">
+          <div class="card-heading">
+            <div>
+              <h2 id="preview-heading">快照预览</h2>
+              <p class="muted" id="preview-file"></p>
+            </div>
+            <button type="button" class="icon-button" id="clear-file" aria-label="移除快照文件" title="移除">
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+                <path
+                  d="M5.5 5.5l9 9m0-9l-9 9"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <dl class="meta-grid" id="preview-meta"></dl>
+          <div id="preview-warnings" class="warnings" hidden></div>
+
+          <fieldset class="options" id="import-options">
+            <legend class="section-label">恢复区块</legend>
+            <div id="import-sections"></div>
+          </fieldset>
+
+          <fieldset class="options">
+            <legend class="section-label">恢复方式</legend>
+            <label class="radio-row">
+              <input type="radio" name="import-mode" value="replace" checked />
+              <span>
+                <strong>覆盖</strong>
+                <small>用快照替换所选区块的现有数据</small>
+              </span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="import-mode" value="merge" />
+              <span>
+                <strong>合并</strong>
+                <small>只写入快照中的键和记录，保留其他数据</small>
+              </span>
+            </label>
+          </fieldset>
+
+          <div class="toggles">
+            <label class="toggle-row">
+              <input type="checkbox" id="import-backup" checked />
+              <span>恢复前自动备份当前数据</span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="import-reload" checked />
+              <span>恢复后刷新页面</span>
+            </label>
+          </div>
+
+          <div id="cross-origin" class="inline-alert inline-alert-warn" hidden>
+            <p id="cross-origin-text"></p>
+            <label class="toggle-row">
+              <input type="checkbox" id="cross-origin-ack" />
+              <span>我确认将快照导入当前站点</span>
+            </label>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="restore-btn" class="button button-danger" disabled>恢复快照</button>
+          </div>
+        </div>
+
+        <div id="import-report" class="card report" tabindex="-1" hidden aria-labelledby="report-heading">
+          <h2 id="report-heading">恢复结果</h2>
+          <div id="report-body"></div>
+          <div class="actions">
+            <button type="button" id="retry-btn" class="button button-secondary" hidden>刷新页面后重试</button>
+            <button type="button" id="reload-tab-btn" class="button button-secondary" hidden>刷新页面</button>
+            <button type="button" id="report-close" class="button button-secondary">完成</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+    <footer class="app-footer">
+      <p>数据仅在本机读取和保存，不会上传。</p>
+      <p class="version" id="version">v1.0.0</p>
+    </footer>
+
+    <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title">
+      <form class="dialog-form">
+        <h2 id="confirm-title">确认恢复？</h2>
+        <div id="confirm-body" class="dialog-body"></div>
+        <div class="dialog-actions">
+          <button type="button" id="confirm-cancel" class="button button-secondary">取消</button>
+          <button type="button" id="confirm-restore" class="button button-danger">恢复</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="panel.js"></script>
+  </body>
+</html>
